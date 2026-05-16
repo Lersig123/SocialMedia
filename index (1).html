@@ -1,0 +1,1747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Social Media Manager Mastery — 2-Week VA Training Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f7f5fb;
+    color: #1a1738;
+    line-height: 1.6;
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    grid-template-rows: auto 1fr;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  header {
+    grid-column: 1 / -1;
+    background: linear-gradient(90deg, #7d2ae7 0%, #00c4cc 100%);
+    color: white;
+    padding: 18px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    position: sticky; top: 0; z-index: 10;
+  }
+  header h1 { font-size: 22px; font-weight: 700; }
+  header h1 span { opacity: 0.9; font-weight: 400; font-size: 15px; margin-left: 8px; }
+  .progress-wrap {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.18);
+    padding: 8px 16px; border-radius: 20px;
+  }
+  .progress-bar {
+    width: 180px; height: 8px; background: rgba(255,255,255,0.25);
+    border-radius: 4px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; background: #fff; transition: width 0.4s ease; width: 0%;
+  }
+  .progress-text { font-size: 13px; font-weight: 600; }
+  #resetBtn {
+    background: rgba(255,255,255,0.18); color: white; border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 12px; border-radius: 14px; cursor: pointer; font-size: 12px;
+  }
+  #resetBtn:hover { background: rgba(255,255,255,0.3); }
+
+  /* SIDEBAR */
+  aside {
+    background: white;
+    border-right: 1px solid #ece6f5;
+    padding: 24px 0;
+    overflow-y: auto;
+    max-height: calc(100vh - 70px);
+    position: sticky; top: 70px;
+  }
+  .week-label {
+    padding: 10px 24px 6px;
+    font-size: 11px; text-transform: uppercase; font-weight: 700;
+    color: #8479a0; letter-spacing: 1px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 22px; cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: all 0.15s; font-size: 14px;
+  }
+  .nav-item:hover { background: #f7f3fd; }
+  .nav-item.active {
+    background: #f1eafd; color: #7d2ae7; font-weight: 600;
+    border-left-color: #7d2ae7;
+  }
+  .nav-check {
+    width: 18px; height: 18px; border: 2px solid #cbc4dc;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 11px; color: white;
+  }
+  .nav-item.completed .nav-check { background: #7d2ae7; border-color: #7d2ae7; }
+  .nav-item.completed .nav-check::after { content: "✓"; }
+  .nav-day { font-size: 11px; color: #9b8ec0; }
+
+  /* MAIN */
+  main { padding: 36px 48px; max-width: 1000px; overflow-x: hidden; }
+  .lesson { display: none; animation: fadeIn 0.3s; }
+  .lesson.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .breadcrumb { font-size: 13px; color: #8479a0; margin-bottom: 10px; }
+  .lesson h2 { font-size: 30px; color: #1a1738; margin-bottom: 6px; }
+  .subtitle { font-size: 16px; color: #6d6585; margin-bottom: 28px; }
+
+  .obj-card {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px; margin-bottom: 28px;
+  }
+  .obj-block {
+    background: white; padding: 16px 18px; border-radius: 10px;
+    border: 1px solid #ece6f5;
+  }
+  .obj-block h4 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+    color: #7d2ae7; margin-bottom: 6px;
+  }
+  .obj-block p { font-size: 14px; color: #3d3552; }
+
+  .content-block {
+    background: white; padding: 28px 32px; border-radius: 12px;
+    border: 1px solid #ece6f5; margin-bottom: 24px;
+  }
+  .content-block h3 {
+    font-size: 19px; margin-bottom: 14px; color: #1a1738;
+    padding-bottom: 8px; border-bottom: 2px solid #f4eefb;
+  }
+  .content-block p, .content-block li { font-size: 15px; color: #3d3552; margin-bottom: 8px; }
+  .content-block ul, .content-block ol { padding-left: 24px; margin-bottom: 12px; }
+  .content-block li { margin-bottom: 6px; }
+
+  .highlight {
+    background: #fff5d9; border-left: 4px solid #f5b500;
+    padding: 12px 16px; border-radius: 4px; margin: 14px 0; font-size: 14px;
+  }
+  .danger {
+    background: #fde7ee; border-left: 4px solid #e6346a;
+    padding: 12px 16px; border-radius: 4px; margin: 14px 0; font-size: 14px;
+  }
+  .success {
+    background: #e7f9fa; border-left: 4px solid #00c4cc;
+    padding: 12px 16px; border-radius: 4px; margin: 14px 0; font-size: 14px;
+  }
+  .purple-tip {
+    background: #f1eafd; border-left: 4px solid #7d2ae7;
+    padding: 12px 16px; border-radius: 4px; margin: 14px 0; font-size: 14px;
+  }
+
+  /* STEP LIST */
+  .steps { counter-reset: step; padding-left: 0 !important; list-style: none; }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 14px 14px 14px 56px;
+    background: #f9f6fd;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    border-left: 3px solid #7d2ae7;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute; left: 14px; top: 14px;
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #7d2ae7, #00c4cc);
+    color: white;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+  }
+
+  /* MOCK UIs */
+  .mock {
+    background: #f6f3fa; border: 1px solid #d8cfe6; border-radius: 10px;
+    margin: 16px 0; overflow: hidden;
+  }
+  .mock-header {
+    background: linear-gradient(90deg, #7d2ae7, #00c4cc);
+    color: white; padding: 8px 14px;
+    font-size: 12px; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .mock-body { padding: 16px; background: white; font-size: 13px; }
+  .ig-mock-header {
+    background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+    color: white; padding: 8px 14px; font-size: 12px; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .fb-mock-header { background: #1877f2; color: white; padding: 8px 14px; font-size: 12px; font-weight: 600; display:flex; justify-content: space-between; }
+  .tt-mock-header { background: #000; color: white; padding: 8px 14px; font-size: 12px; font-weight: 600; display:flex; justify-content: space-between; }
+  .li-mock-header { background: #0a66c2; color: white; padding: 8px 14px; font-size: 12px; font-weight: 600; display:flex; justify-content: space-between; }
+
+  .btn-purple {
+    display: inline-block; background: #7d2ae7; color: white;
+    padding: 6px 14px; border-radius: 4px; font-size: 12px; font-weight: 600;
+    margin: 2px 4px 2px 0;
+  }
+  .btn-cyan { display:inline-block; background:#00c4cc; color:white; padding:6px 14px; border-radius:4px; font-size:12px; font-weight:600; margin:2px 4px 2px 0; }
+  .btn-ghost { display:inline-block; background:white; color:#7d2ae7; padding:6px 14px; border-radius:4px; font-size:12px; font-weight:600; border:1px solid #7d2ae7; margin:2px 4px 2px 0; }
+  .btn-gray { display:inline-block; background:#6d6585; color:white; padding:6px 14px; border-radius:4px; font-size:12px; font-weight:600; margin:2px 4px 2px 0; }
+  .btn-pink { display:inline-block; background:#e6346a; color:white; padding:6px 14px; border-radius:4px; font-size:12px; font-weight:600; margin:2px 4px 2px 0; }
+
+  .field {
+    display: block; background: #f8f5fc; border: 1px solid #d8cfe6;
+    padding: 7px 10px; margin: 4px 0; border-radius: 4px;
+    font-size: 13px; color: #3d3552;
+  }
+  .field strong { color: #1a1738; }
+  .arrow { color: #e6346a; font-weight: 700; }
+
+  .left-rail {
+    display: flex; flex-direction: column; gap: 4px;
+    background: #1a1738; color: white; padding: 12px;
+    font-size: 12px; border-radius: 4px; max-width: 220px;
+  }
+  .left-rail div { padding: 5px 8px; border-radius: 3px; }
+  .left-rail .nav-hl { background: #7d2ae7; }
+
+  /* Quiz */
+  .quiz {
+    background: #e7f9fa; border: 1px solid #b8edf0;
+    padding: 20px; border-radius: 10px; margin: 16px 0;
+  }
+  .quiz h4 { color: #007a80; margin-bottom: 10px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .quiz-option {
+    background: white; border: 1px solid #b8edf0;
+    padding: 10px 14px; border-radius: 6px; cursor: pointer;
+    font-size: 14px; transition: all 0.15s;
+  }
+  .quiz-option:hover { border-color: #00c4cc; }
+  .quiz-option.correct { background: #e7f9fa; border-color: #00c4cc; color: #007a80; font-weight: 600; }
+  .quiz-option.wrong { background: #fde7ee; border-color: #e6346a; color: #c1274a; }
+
+  .complete-bar {
+    display: flex; gap: 12px; justify-content: space-between;
+    align-items: center; margin-top: 28px;
+    padding: 20px; background: white; border: 1px solid #ece6f5; border-radius: 10px;
+  }
+  .complete-btn {
+    background: linear-gradient(135deg, #7d2ae7, #00c4cc); color: white; border: none;
+    padding: 12px 28px; border-radius: 8px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .complete-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(125,42,231,0.3); }
+  .complete-btn.done { background: #6d6585; }
+  .nav-arrow-btn {
+    background: white; border: 1px solid #d8cfe6; color: #3d3552;
+    padding: 10px 18px; border-radius: 6px; cursor: pointer; font-size: 14px;
+  }
+  .nav-arrow-btn:hover { background: #f9f6fd; }
+
+  .pill {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .pill.essential { background: #7d2ae7; color: white; }
+  .pill.later { background: #f0ebf8; color: #6d6585; }
+  .pill.ai { background: #00c4cc; color: white; }
+
+  table.compare {
+    width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px;
+  }
+  table.compare th, table.compare td {
+    border: 1px solid #ece6f5; padding: 10px 12px; text-align: left;
+  }
+  table.compare th { background: #f4eefb; font-weight: 600; color: #1a1738; }
+  table.compare tr:nth-child(even) td { background: #f9f6fd; }
+
+  /* Phone mockup for IG/TT */
+  .phone {
+    width: 280px; background: #1a1738; border-radius: 30px;
+    padding: 12px; margin: 14px auto; box-shadow: 0 6px 20px rgba(26,23,56,0.2);
+  }
+  .phone-screen {
+    background: white; border-radius: 20px; padding: 14px; min-height: 380px;
+    font-size: 12px;
+  }
+  .phone-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3px; margin-top: 8px;
+  }
+  .phone-tile {
+    aspect-ratio: 1; background: linear-gradient(135deg, #f1eafd, #e7f9fa);
+    border-radius: 4px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  /* Canva design preview */
+  .canva-preview {
+    background: linear-gradient(135deg, #7d2ae7, #00c4cc);
+    aspect-ratio: 1; max-width: 280px; margin: 14px auto;
+    border-radius: 8px; color: white;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 20px; text-align: center;
+    box-shadow: 0 4px 14px rgba(125,42,231,0.3);
+  }
+  .canva-preview h4 { font-size: 24px; margin-bottom: 8px; }
+  .canva-preview p { font-size: 13px; opacity: 0.95; }
+
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; }
+    aside { position: static; max-height: none; }
+    main { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Social Media Manager Mastery <span>· 2-Week VA Training Dashboard</span></h1>
+  <div class="progress-wrap">
+    <span class="progress-text" id="progressText">0 of 19 complete</span>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <button id="resetBtn">Reset</button>
+  </div>
+</header>
+
+<aside>
+  <div class="week-label">Week 1 · Foundations & Strategy</div>
+  <div class="nav-item active" data-lesson="intro"><div class="nav-check"></div><div><div>Welcome & How to Use This</div><div class="nav-day">Start here</div></div></div>
+  <div class="nav-item" data-lesson="d1"><div class="nav-check"></div><div><div>What a Social Media Manager Does</div><div class="nav-day">Day 1</div></div></div>
+  <div class="nav-item" data-lesson="d2"><div class="nav-check"></div><div><div>Client Discovery & Brand</div><div class="nav-day">Day 2</div></div></div>
+  <div class="nav-item" data-lesson="d3"><div class="nav-check"></div><div><div>Audience & Brand Voice</div><div class="nav-day">Day 3</div></div></div>
+  <div class="nav-item" data-lesson="d4"><div class="nav-check"></div><div><div>Content Strategy & Pillars</div><div class="nav-day">Day 4</div></div></div>
+  <div class="nav-item" data-lesson="d5"><div class="nav-check"></div><div><div>Building a Content Calendar</div><div class="nav-day">Day 5</div></div></div>
+  <div class="nav-item" data-lesson="d6"><div class="nav-check"></div><div><div>Canva Basics & Navigation</div><div class="nav-day">Day 6</div></div></div>
+  <div class="nav-item" data-lesson="d7"><div class="nav-check"></div><div><div>Week 1 Practice & Review</div><div class="nav-day">Day 7</div></div></div>
+
+  <div class="week-label">Week 2 · Production & Publishing</div>
+  <div class="nav-item" data-lesson="sop1"><div class="nav-check"></div><div><div>SOP 1 · Design an Image Post</div><div class="nav-day">Day 8</div></div></div>
+  <div class="nav-item" data-lesson="sop2"><div class="nav-check"></div><div><div>SOP 2 · Create Videos & Reels</div><div class="nav-day">Day 9</div></div></div>
+  <div class="nav-item" data-lesson="sop3"><div class="nav-check"></div><div><div>SOP 3 · Captions & Hashtags (AI)</div><div class="nav-day">Day 10</div></div></div>
+  <div class="nav-item" data-lesson="sop4"><div class="nav-check"></div><div><div>SOP 4 · Post to Instagram</div><div class="nav-day">Day 11</div></div></div>
+  <div class="nav-item" data-lesson="sop5"><div class="nav-check"></div><div><div>SOP 5 · Post to Facebook & LinkedIn</div><div class="nav-day">Day 12</div></div></div>
+  <div class="nav-item" data-lesson="sop6"><div class="nav-check"></div><div><div>SOP 6 · Post to TikTok</div><div class="nav-day">Day 13</div></div></div>
+  <div class="nav-item" data-lesson="sop7"><div class="nav-check"></div><div><div>SOP 7 · Schedule Posts</div><div class="nav-day">Day 13</div></div></div>
+  <div class="nav-item" data-lesson="sop8"><div class="nav-check"></div><div><div>SOP 8 · Engagement & Community</div><div class="nav-day">Day 14</div></div></div>
+  <div class="nav-item" data-lesson="sop9"><div class="nav-check"></div><div><div>SOP 9 · Analytics & Reporting</div><div class="nav-day">Day 14</div></div></div>
+  <div class="nav-item" data-lesson="final"><div class="nav-check"></div><div><div>Final Cheat Sheet</div><div class="nav-day">Finish</div></div></div>
+</aside>
+
+<main>
+
+<!-- INTRO -->
+<section class="lesson active" id="intro">
+  <div class="breadcrumb">Start here</div>
+  <h2>Welcome — let's make you a real social media manager</h2>
+  <p class="subtitle">A 1–2 week roadmap from "I've never managed a Facebook page" to "I can run a client's whole social media all by myself."</p>
+
+  <div class="content-block">
+    <h3>How this dashboard works</h3>
+    <p>Spend about 45 minutes to an hour a day. Click each lesson on the left in order. Read it, follow along in Canva or your phone, then hit the big purple <strong>Mark Complete</strong> button at the bottom. Your progress saves automatically in this browser.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>The promise</h3>
+    <p>By the time you finish lesson 17, you'll be able to honestly say: <em>"I can design posts, create videos, write captions, post or schedule to Instagram, Facebook, TikTok and LinkedIn, manage messages and comments, and pull a monthly performance report."</em></p>
+    <p>That's exactly what a beginner-to-intermediate social media manager does. After this dashboard, you can confidently apply for client work.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>What you'll need before starting</h3>
+    <ul>
+      <li>A free <strong>Canva</strong> account at canva.com (free is enough; Pro is nice-to-have)</li>
+      <li>A phone with Instagram, TikTok, Facebook, and LinkedIn apps installed</li>
+      <li>A notebook (paper or digital) for client discovery answers</li>
+      <li>Optional but recommended: a free <strong>ChatGPT</strong> account for AI caption help</li>
+    </ul>
+  </div>
+
+  <div class="purple-tip"><strong>Your motto for the next two weeks:</strong> "Done beats perfect, and consistent beats viral." Your client wants a steady, reliable VA — not a designer who takes 6 hours per post.</div>
+
+  <div class="complete-bar">
+    <div></div>
+    <button class="complete-btn" onclick="markComplete('intro')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- DAY 1 -->
+<section class="lesson" id="d1">
+  <div class="breadcrumb">Week 1 · Day 1</div>
+  <h2>What a Social Media Manager Actually Does</h2>
+  <p class="subtitle">The job, demystified. What's essential vs what you can learn later.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Understand the real day-to-day work of an SMM.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Be able to explain the role to a friend in 60 seconds.</p></div>
+    <div class="obj-block"><h4>Time</h4><p>~30 minutes</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>The job in one sentence</h3>
+    <p>A social media manager helps a business <strong>show up online consistently</strong> by creating posts, scheduling them, replying to people who interact, and reporting on what's working.</p>
+    <p>That's it. The fancy version (strategy, branding, ads, influencer outreach) is built on top of these basics.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>The 6 buckets of work — your weekly rhythm</h3>
+    <ol>
+      <li><strong>Strategy & Planning</strong> — knowing the brand, audience, and goals. Done once at the start, refreshed monthly.</li>
+      <li><strong>Content Creation</strong> — designing posts in Canva, making short videos, writing captions.</li>
+      <li><strong>Scheduling & Posting</strong> — putting content live on Instagram, Facebook, TikTok, LinkedIn.</li>
+      <li><strong>Engagement</strong> — replying to comments and DMs, liking related posts, building community.</li>
+      <li><strong>Analytics & Reporting</strong> — looking at numbers and telling the client what worked.</li>
+      <li><strong>Client Communication</strong> — weekly check-ins, sharing drafts for approval, asking questions.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>What you NEED to know — the essential 10</h3>
+    <ol>
+      <li><span class="pill essential">Essential</span> &nbsp; Ask good discovery questions to understand a client</li>
+      <li><span class="pill essential">Essential</span> &nbsp; Find the brand's audience and brand voice</li>
+      <li><span class="pill essential">Essential</span> &nbsp; Plan a month of content using "content pillars"</li>
+      <li><span class="pill essential">Essential</span> &nbsp; Design clean, on-brand posts in Canva (with templates)</li>
+      <li><span class="pill essential">Essential</span> &nbsp; Make short videos using Canva or your phone</li>
+      <li><span class="pill essential">Essential</span> &nbsp; Use AI tools (ChatGPT, Canva Magic) to speed up the boring parts</li>
+      <li><span class="pill essential">Essential</span> &nbsp; Post manually to Instagram, Facebook, TikTok, LinkedIn</li>
+      <li><span class="pill essential">Essential</span> &nbsp; Schedule posts with Meta Business Suite or similar</li>
+      <li><span class="pill essential">Essential</span> &nbsp; Reply to comments and DMs in the brand's voice</li>
+      <li><span class="pill essential">Essential</span> &nbsp; Pull a simple monthly report (reach, follows, top posts)</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>What you can learn LATER</h3>
+    <ul>
+      <li><span class="pill later">Later</span> &nbsp; Running paid Facebook/Instagram ads (Meta Ads Manager)</li>
+      <li><span class="pill later">Later</span> &nbsp; Influencer outreach campaigns</li>
+      <li><span class="pill later">Later</span> &nbsp; Advanced video editing in CapCut, Premiere, or DaVinci</li>
+      <li><span class="pill later">Later</span> &nbsp; SEO and TikTok SEO at a deep level</li>
+      <li><span class="pill later">Later</span> &nbsp; Pinterest and YouTube channel management</li>
+      <li><span class="pill later">Later</span> &nbsp; Email marketing & funnels</li>
+    </ul>
+    <div class="highlight"><strong>Translation:</strong> Get the basics rock-solid first. Don't try to be a creative director on day one.</div>
+  </div>
+
+  <div class="quiz">
+    <h4>Quick check</h4>
+    <p>Your client says "Post 4 times a week and DM me a screenshot of the analytics every Friday." Which buckets does this cover?</p>
+    <div class="quiz-options">
+      <div class="quiz-option" onclick="answer(this, false)">Strategy & Influencer Outreach</div>
+      <div class="quiz-option" onclick="answer(this, true)">Content Creation, Scheduling, Analytics, Client Communication</div>
+      <div class="quiz-option" onclick="answer(this, false)">Just Engagement</div>
+    </div>
+  </div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('intro')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('d1')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- DAY 2 -->
+<section class="lesson" id="d2">
+  <div class="breadcrumb">Week 1 · Day 2</div>
+  <h2>Client Discovery & Brand Understanding</h2>
+  <p class="subtitle">Before you post a single thing, you need to know who your client is. This is the most-skipped step — and the one that separates pros from amateurs.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Gather everything you need to represent a brand online.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Walk away from a 30-minute call with a full brand brief.</p></div>
+    <div class="obj-block"><h4>Description</h4><p>You'll run a structured discovery interview with your client.</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>Why discovery matters</h3>
+    <p>If you start posting without doing discovery, you will guess. Guessing leads to off-brand posts, awkward captions, and a client who quietly looks for someone else. A 30-minute discovery call up front saves you 10 hours of rework later.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>The 5 categories of discovery questions</h3>
+    <p>Ask in this order. Take notes. Record the call if your client allows it.</p>
+
+    <p><strong>1. The Business Basics</strong></p>
+    <ul>
+      <li>Tell me about your business in 1–2 sentences.</li>
+      <li>How long have you been in business?</li>
+      <li>What products or services do you sell?</li>
+      <li>What's your price range?</li>
+      <li>Where are you based, and do you serve customers locally, nationally, or globally?</li>
+    </ul>
+
+    <p><strong>2. The Goal</strong></p>
+    <ul>
+      <li>Why do you want to grow on social media? (Sales? Awareness? Hiring? Community?)</li>
+      <li>What does success look like in 3 months?</li>
+      <li>What's the #1 thing you want followers to do after seeing a post?</li>
+    </ul>
+
+    <p><strong>3. The Audience</strong></p>
+    <ul>
+      <li>Who buys from you right now? (age, location, gender, lifestyle, profession)</li>
+      <li>Who would you LIKE to attract?</li>
+      <li>What problem do you solve for them?</li>
+      <li>Where else do they hang out online?</li>
+    </ul>
+
+    <p><strong>4. The Brand</strong></p>
+    <ul>
+      <li>If your brand were a person at a dinner party, how would they talk? (Funny? Calm? Direct? Sweet?)</li>
+      <li>What 3 adjectives describe your brand vibe?</li>
+      <li>Do you have brand colors? Fonts? A logo file?</li>
+      <li>Are there words you LOVE? Words you HATE?</li>
+      <li>Who are 3 brands or accounts you admire on social?</li>
+    </ul>
+
+    <p><strong>5. The Logistics</strong></p>
+    <ul>
+      <li>Which platforms are we focusing on?</li>
+      <li>How often do you want to post on each one?</li>
+      <li>How do you want to review posts before they go live? (Drive folder? Email? Canva share link?)</li>
+      <li>How fast do you respond to my questions usually?</li>
+      <li>What's a hard NO — topics, photos, or phrases I should never use?</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3>What to do with the answers</h3>
+    <p>Open a Google Doc titled "[Client Name] — Brand Brief." Write a one-page summary using their answers. Send the doc to your client and ask them to confirm or correct anything. This becomes your bible for every future post.</p>
+
+    <div class="mock">
+      <div class="mock-header">Brand Brief · Maya's Bakery</div>
+      <div class="mock-body">
+        <div class="field"><strong>Business:</strong> Boutique bakery in Austin, TX. Custom cakes, sourdough.</div>
+        <div class="field"><strong>Goal:</strong> Grow Instagram from 800 → 2,500 followers in 90 days. Drive cake orders.</div>
+        <div class="field"><strong>Audience:</strong> Local women 28–45, planning birthdays/weddings. Love food photography.</div>
+        <div class="field"><strong>Brand voice:</strong> Warm, playful, a little nerdy about sourdough.</div>
+        <div class="field"><strong>Colors:</strong> Cream #FAF3E0 · Terracotta #D97557 · Sage #6B8E76</div>
+        <div class="field"><strong>Platforms:</strong> Instagram (4x/week), TikTok (2x/week), Facebook (1x/week — cross-post).</div>
+        <div class="field"><strong>Hard NO:</strong> Political content. No memes mocking other bakeries.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="purple-tip"><strong>VA gold:</strong> Send the brief back within 24 hours of the call. Nothing builds trust faster than fast follow-up.</div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('d1')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('d2')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- DAY 3 -->
+<section class="lesson" id="d3">
+  <div class="breadcrumb">Week 1 · Day 3</div>
+  <h2>Knowing the Audience & Finding Brand Voice</h2>
+  <p class="subtitle">Posts that don't know who they're talking to feel like robot spam. Today you learn how to "hear" the audience.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Build an audience profile + a brand voice cheat sheet.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Write a caption that sounds like the brand, not like you.</p></div>
+    <div class="obj-block"><h4>Time</h4><p>~45 minutes</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>The audience persona (a.k.a. "who am I talking to?")</h3>
+    <p>An audience persona is a one-page description of the typical follower. Give them a name. Pretend they're a real person standing in front of you. Every caption you write should feel like you're talking to <em>that person</em>.</p>
+
+    <div class="mock">
+      <div class="mock-header">Audience Persona · "Birthday Mom Becca"</div>
+      <div class="mock-body">
+        <div class="field"><strong>Age:</strong> 34 · <strong>Lives:</strong> Austin suburb · <strong>Job:</strong> Marketing manager</div>
+        <div class="field"><strong>Loves:</strong> Pinterest, Reels, Target runs, oat milk lattes</div>
+        <div class="field"><strong>Pain point:</strong> Planning her daughter's 5th birthday and overwhelmed.</div>
+        <div class="field"><strong>What she wants from us:</strong> A cake that looks Instagrammable, easy to order, no stress.</div>
+        <div class="field"><strong>How to talk to her:</strong> Warm, helpful, no jargon, lots of pictures.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3>Brand voice cheat sheet</h3>
+    <p>Brand voice is HOW the brand talks. Same brand could say "Hey friend!" or "Greetings, valued customer." Both are valid — but only one matches the personality. Pin down the voice with this simple table:</p>
+
+    <table class="compare">
+      <tr><th>We ARE</th><th>We are NOT</th></tr>
+      <tr><td>Warm</td><td>Cold or formal</td></tr>
+      <tr><td>Playful</td><td>Goofy or silly</td></tr>
+      <tr><td>Confident</td><td>Bragging</td></tr>
+      <tr><td>Real</td><td>Salesy</td></tr>
+      <tr><td>Helpful</td><td>Preachy</td></tr>
+    </table>
+
+    <p>Then write 3–4 example sentences that capture the voice:</p>
+    <div class="purple-tip">
+      "Friday means fresh sourdough. Grab one before they're gone — they always go fast."<br>
+      "Birthday week? We've got you. Tap the link in our bio to order."<br>
+      "Recipe tested 12 times. Approved on the first bite. 🍪"
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3>The "where do they hang out?" map</h3>
+    <p>Different audiences live on different platforms. Use this rough cheat sheet:</p>
+    <table class="compare">
+      <tr><th>Platform</th><th>Best for</th><th>Typical age</th></tr>
+      <tr><td>Instagram</td><td>Lifestyle, fashion, food, beauty, services</td><td>20–45</td></tr>
+      <tr><td>TikTok</td><td>Entertaining, trendy, behind-the-scenes</td><td>16–35</td></tr>
+      <tr><td>Facebook</td><td>Community, local biz, events, older audience</td><td>30–65</td></tr>
+      <tr><td>LinkedIn</td><td>B2B, professional services, hiring</td><td>25–55</td></tr>
+      <tr><td>X (Twitter)</td><td>News, tech, real-time commentary</td><td>22–45</td></tr>
+      <tr><td>Pinterest</td><td>Inspiration, DIY, weddings, recipes</td><td>25–50, mostly women</td></tr>
+    </table>
+  </div>
+
+  <div class="quiz">
+    <h4>Quick check</h4>
+    <p>Your client is a B2B accounting firm that wants to attract finance directors. Which platform should be the priority?</p>
+    <div class="quiz-options">
+      <div class="quiz-option" onclick="answer(this, false)">TikTok</div>
+      <div class="quiz-option" onclick="answer(this, true)">LinkedIn</div>
+      <div class="quiz-option" onclick="answer(this, false)">Pinterest</div>
+    </div>
+  </div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('d2')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('d3')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- DAY 4 -->
+<section class="lesson" id="d4">
+  <div class="breadcrumb">Week 1 · Day 4</div>
+  <h2>Content Strategy & The Pillars System</h2>
+  <p class="subtitle">Stop staring at a blank page. Pillars give you ideas forever.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Build 4–5 content pillars for any client.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Never run out of post ideas again.</p></div>
+    <div class="obj-block"><h4>Time</h4><p>~45 minutes</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>What are content pillars?</h3>
+    <p>Content pillars are 4 or 5 buckets of topics the brand will post about. Every single piece of content has to fit one of them. Pillars stop you from posting random stuff that confuses followers.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>The classic mix — "Educate, Entertain, Inspire, Promote"</h3>
+    <p>A safe, balanced set of pillars works for almost any business:</p>
+    <table class="compare">
+      <tr><th>Pillar</th><th>What it looks like</th><th>Example</th></tr>
+      <tr><td>Educate</td><td>Teach the audience something useful</td><td>"3 signs your sourdough starter is healthy"</td></tr>
+      <tr><td>Entertain</td><td>Make them laugh or feel something</td><td>Behind-the-scenes Reel of a cake fail</td></tr>
+      <tr><td>Inspire</td><td>Beautiful imagery, customer wins, testimonials</td><td>Customer photo of her wedding cake</td></tr>
+      <tr><td>Promote</td><td>Sell something directly</td><td>"Order Mother's Day cakes by May 8"</td></tr>
+    </table>
+    <p>The healthy ratio: ~30% educate, ~30% entertain, ~20% inspire, ~20% promote. Lean too hard on Promote and people unfollow.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>Custom pillars for any niche</h3>
+    <p>For Maya's Bakery, pillars might be: <strong>Sourdough Science</strong>, <strong>Sweet Wins</strong> (customer photos), <strong>Behind the Counter</strong> (BTS), <strong>This Week's Specials</strong>. See how each one is concrete and easy to brainstorm into?</p>
+
+    <div class="purple-tip"><strong>The blank-page killer:</strong> Once pillars are set, content brainstorming becomes "give me 5 ideas for Sourdough Science this month" instead of "give me 20 random post ideas." Way easier.</div>
+  </div>
+
+  <div class="content-block">
+    <h3>The post-type mix</h3>
+    <p>Inside each pillar, you can use different post formats. Mix them up so the feed doesn't feel repetitive.</p>
+    <ul>
+      <li><strong>Static image</strong> — a single photo or designed graphic</li>
+      <li><strong>Carousel</strong> — multiple swipe-able slides (great for "how-to" content)</li>
+      <li><strong>Reel / TikTok / Short</strong> — short vertical video</li>
+      <li><strong>Story</strong> — 24-hour disappearing post (casual, raw)</li>
+      <li><strong>Live</strong> — real-time video (advanced — try later)</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3>Using AI to brainstorm post ideas</h3>
+    <p>Open ChatGPT and try this prompt:</p>
+    <div class="purple-tip">
+      <em>"I run social media for a [type of business]. My audience is [persona]. Give me 15 post ideas for the pillar '[Pillar Name]'. Mix carousels, Reels, and static images. Make them specific, not generic."</em>
+    </div>
+    <p>You'll get a list in 10 seconds. Pick the best 4–5. Save the rest for next month. That's how the pros stay ahead.</p>
+  </div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('d3')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('d4')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- DAY 5 -->
+<section class="lesson" id="d5">
+  <div class="breadcrumb">Week 1 · Day 5</div>
+  <h2>Building a Content Calendar</h2>
+  <p class="subtitle">The single document that turns "we should post more" into "here's exactly what goes live and when."</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Plan a full month of content in one document.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Hand your client a calendar that gets approved fast.</p></div>
+    <div class="obj-block"><h4>Description</h4><p>You'll use a simple Google Sheet to organize topic, copy, design, and date.</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>The simplest calendar template (works for everyone)</h3>
+    <p>Open Google Sheets and make these columns:</p>
+    <table class="compare">
+      <tr><th>Column</th><th>What goes here</th></tr>
+      <tr><td>Date</td><td>The day the post goes live</td></tr>
+      <tr><td>Platform</td><td>Instagram, TikTok, Facebook, etc.</td></tr>
+      <tr><td>Pillar</td><td>Which of your 4–5 pillars is this?</td></tr>
+      <tr><td>Format</td><td>Static, carousel, Reel, story</td></tr>
+      <tr><td>Hook / Topic</td><td>The headline or main idea</td></tr>
+      <tr><td>Caption</td><td>The full caption text</td></tr>
+      <tr><td>Hashtags</td><td>10–15 hashtags</td></tr>
+      <tr><td>Design Link</td><td>Link to the Canva design</td></tr>
+      <tr><td>Status</td><td>Idea · Drafting · Client Review · Approved · Scheduled · Posted</td></tr>
+    </table>
+
+    <div class="mock">
+      <div class="mock-header">Content Calendar · Maya's Bakery · June 2026</div>
+      <div class="mock-body" style="font-size:11px;">
+        <div class="field"><strong>Jun 3 · Instagram · Educate · Carousel</strong> · "5 signs your starter is alive" · Status: Approved ✅</div>
+        <div class="field"><strong>Jun 5 · TikTok · Entertain · Reel</strong> · "When the croissant fails on day 7" · Status: Drafting 🟡</div>
+        <div class="field"><strong>Jun 7 · Instagram · Inspire · Static</strong> · Customer wedding cake repost · Status: Client Review 👀</div>
+        <div class="field"><strong>Jun 10 · Facebook · Promote · Static</strong> · "Father's Day pre-orders open!" · Status: Scheduled 🕐</div>
+        <div class="field"><strong>Jun 12 · Instagram · Educate · Reel</strong> · "Why we proof in the fridge" · Status: Idea 💡</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3>The monthly planning ritual (1 hour, last week of every month)</h3>
+    <ol class="steps">
+      <li>Open the calendar and a fresh Google Doc.</li>
+      <li>Check upcoming holidays, events, and product launches for next month.</li>
+      <li>For each pillar, brainstorm 3–4 post ideas using ChatGPT (Day 4 prompt).</li>
+      <li>Drop them into the calendar with target dates.</li>
+      <li>Aim for a healthy pillar mix (not all "Promote").</li>
+      <li>Send the calendar link to your client. Ask: "Anything I should change before I start designing?"</li>
+      <li>Once approved, start designing in Canva (next week's work).</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>The Friday weekly check</h3>
+    <p>Every Friday, scan the calendar for next week. Are designs done? Captions written? Anything stuck in "Client Review"? Bump it. Small weekly check-ins prevent Sunday-night scrambles.</p>
+  </div>
+
+  <div class="success"><strong>Time-saver:</strong> Batch your work. Design 8 posts in one Canva session. Write all captions in one Google Doc. Schedule everything on one day. Doing similar tasks back-to-back is 3× faster.</div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('d4')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('d5')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- DAY 6 -->
+<section class="lesson" id="d6">
+  <div class="breadcrumb">Week 1 · Day 6</div>
+  <h2>Canva Basics & Navigation</h2>
+  <p class="subtitle">Canva is the design tool. After today, you'll know where everything lives.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Tour Canva's interface and core features.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Find any tool you need without searching.</p></div>
+    <div class="obj-block"><h4>Time</h4><p>~60 minutes — open Canva and follow along!</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>Getting started</h3>
+    <ol class="steps">
+      <li>Go to <strong>canva.com</strong> and sign up for free.</li>
+      <li>On the homepage, you'll see a search bar and big template categories at the top.</li>
+      <li>Type "Instagram post" and hit enter. Templates appear.</li>
+      <li>Click any template to open the editor.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>The Canva editor — 4 zones to know</h3>
+
+    <div class="mock">
+      <div class="mock-header">Canva Editor</div>
+      <div class="mock-body" style="display: grid; grid-template-columns: 180px 1fr 160px; gap: 14px;">
+        <div class="left-rail">
+          <div class="nav-hl">🎨 Design</div>
+          <div>📁 Elements</div>
+          <div>🖼️ Uploads</div>
+          <div>✏️ Text</div>
+          <div>🎬 Brand</div>
+          <div>🤖 Magic Studio</div>
+          <div>🎵 Audio</div>
+          <div>📹 Videos</div>
+          <div>📊 Charts</div>
+        </div>
+        <div>
+          <div class="canva-preview" style="margin:0 auto 8px; max-width:200px;">
+            <h4 style="font-size:18px;">YOUR DESIGN</h4>
+            <p style="font-size:11px;">Edit in the canvas</p>
+          </div>
+          <p style="font-size:11px; color:#6d6585; text-align:center;">↑ Canvas — the design itself sits here</p>
+        </div>
+        <div>
+          <div class="field" style="font-size:11px;">Position</div>
+          <div class="field" style="font-size:11px;">Effects</div>
+          <div class="field" style="font-size:11px;">Animate</div>
+          <div class="field" style="font-size:11px;">Transparency</div>
+          <p style="font-size:10px; color:#6d6585; margin-top:6px;">↑ Right panel appears when an item is selected</p>
+        </div>
+      </div>
+    </div>
+
+    <p><strong>1. Left sidebar</strong> — your toolbox. Everything you add to a design comes from here.</p>
+    <p><strong>2. Top toolbar</strong> — file name, undo/redo, share, download.</p>
+    <p><strong>3. Canvas</strong> — the actual design in the middle.</p>
+    <p><strong>4. Right context panel</strong> — appears when you select something (lets you tweak position, effects, animation).</p>
+  </div>
+
+  <div class="content-block">
+    <h3>The left sidebar — what each section does</h3>
+    <table class="compare">
+      <tr><th>Section</th><th>What's in it</th></tr>
+      <tr><td><strong>Design</strong></td><td>Templates you can swap into your canvas with one click.</td></tr>
+      <tr><td><strong>Elements</strong></td><td>Shapes, icons, stickers, photos, frames, lines, charts. Free search box.</td></tr>
+      <tr><td><strong>Uploads</strong></td><td>Your own photos and videos. Drag-and-drop to add new ones.</td></tr>
+      <tr><td><strong>Text</strong></td><td>Pre-styled text combos and the "Add a text box" button.</td></tr>
+      <tr><td><strong>Brand</strong></td><td>(Pro) Your client's colors, fonts, and logo for instant on-brand designs.</td></tr>
+      <tr><td><strong>Magic Studio</strong></td><td><span class="pill ai">AI</span> Generate images, write text, remove backgrounds, expand photos. The newest superpower.</td></tr>
+      <tr><td><strong>Audio</strong></td><td>Free music for Reels and videos.</td></tr>
+      <tr><td><strong>Videos</strong></td><td>Stock video clips you can drop in.</td></tr>
+    </table>
+  </div>
+
+  <div class="content-block">
+    <h3>The 10 keyboard shortcuts to memorize</h3>
+    <table class="compare">
+      <tr><th>Shortcut (Mac · Windows)</th><th>What it does</th></tr>
+      <tr><td>⌘+D · Ctrl+D</td><td>Duplicate selected item</td></tr>
+      <tr><td>⌘+Z · Ctrl+Z</td><td>Undo</td></tr>
+      <tr><td>⌘+Shift+Z · Ctrl+Shift+Z</td><td>Redo</td></tr>
+      <tr><td>T</td><td>Add text box</td></tr>
+      <tr><td>R</td><td>Add rectangle</td></tr>
+      <tr><td>L</td><td>Add line</td></tr>
+      <tr><td>⌘+G · Ctrl+G</td><td>Group selected items</td></tr>
+      <tr><td>⌘+] · Ctrl+]</td><td>Bring item forward (layer order)</td></tr>
+      <tr><td>⌘+[ · Ctrl+[</td><td>Send item backward</td></tr>
+      <tr><td>⌘+Enter · Ctrl+Enter</td><td>Present / preview</td></tr>
+    </table>
+  </div>
+
+  <div class="content-block">
+    <h3>Magic Studio — the AI inside Canva</h3>
+    <p>This is the section that turned Canva into a designer's superpower. The four tools you'll use most:</p>
+    <ul>
+      <li><strong>Magic Write</strong> <span class="pill ai">AI</span> — type a prompt, it generates caption text or post copy.</li>
+      <li><strong>Magic Design</strong> <span class="pill ai">AI</span> — describe a post, it generates a full design.</li>
+      <li><strong>Magic Media (Text to Image)</strong> <span class="pill ai">AI</span> — describe an image, it creates one.</li>
+      <li><strong>Background Remover</strong> <span class="pill ai">AI</span> — one click, remove the background from any photo.</li>
+    </ul>
+  </div>
+
+  <div class="success"><strong>Practice now:</strong> Spend 20 minutes inside Canva clicking each sidebar item. Don't try to design anything yet — just explore. This is how you build the muscle memory pros have.</div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('d5')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('d6')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- DAY 7 -->
+<section class="lesson" id="d7">
+  <div class="breadcrumb">Week 1 · Day 7</div>
+  <h2>Week 1 Practice & Review</h2>
+  <p class="subtitle">Lock in everything you learned before Week 2's hands-on production work.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Apply Week 1 to a pretend (or real) client.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Walk into Week 2 with a real plan in hand.</p></div>
+    <div class="obj-block"><h4>Time</h4><p>~75 minutes</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>Your practice assignment</h3>
+    <p>Pretend you just landed a client called <strong>"Bloom Florals"</strong> — a small flower shop in your city. Do all of the following:</p>
+    <ol class="steps">
+      <li>Write a 1-page brand brief (Day 2). Make up reasonable answers.</li>
+      <li>Create one audience persona (Day 3). Give her a name and age.</li>
+      <li>Pick 4 content pillars (Day 4).</li>
+      <li>Open Google Sheets and build a 1-week content calendar with 5 posts across Instagram, Facebook, and TikTok (Day 5).</li>
+      <li>Open Canva and create one folder titled "Bloom Florals" (Day 6).</li>
+    </ol>
+    <p>Spend ~75 minutes total. Don't aim for perfect — aim for done.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>Week 1 self-check — answer out loud</h3>
+    <ul>
+      <li>What are the 6 buckets of an SMM's weekly work?</li>
+      <li>Name 3 things you'd ask in a client discovery call.</li>
+      <li>What is brand voice and why does it matter?</li>
+      <li>What are content pillars and why are they so useful?</li>
+      <li>What 4 zones make up the Canva editor?</li>
+      <li>Name 3 Canva Magic Studio tools.</li>
+    </ul>
+    <div class="success">If any of these stumped you, hop back to the relevant day. There's no shame in re-reading — the pros do it constantly.</div>
+  </div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('d6')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('d7')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- SOP 1 -->
+<section class="lesson" id="sop1">
+  <div class="breadcrumb">Week 2 · Day 8</div>
+  <h2>SOP 1 · Design an Image Post in Canva</h2>
+  <p class="subtitle">The most common task you'll do. Designed posts are where Canva shines.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Create an on-brand Instagram (or any) post in Canva.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Go from blank canvas to polished post in under 15 minutes.</p></div>
+    <div class="obj-block"><h4>Description</h4><p>Pick a template, swap in brand colors, replace text and images, export.</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>When to use this SOP</h3>
+    <p>Use this for any static image post: Instagram feed, Facebook post, LinkedIn graphic, X image, even Pinterest pin. Carousels follow the same process — just multiple pages.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>Before you start, you need</h3>
+    <ul>
+      <li>The brand brief (Day 2) — for colors, fonts, voice</li>
+      <li>The post idea + caption from your content calendar (Day 5)</li>
+      <li>Any photos the client provided (logo, product shots, etc.)</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3>Step-by-step</h3>
+    <ol class="steps">
+      <li>In Canva, click <strong>Create a design</strong> (top right). Type "Instagram Post" → pick the 1080×1080 square option.</li>
+      <li>In the left sidebar, click <strong>Templates</strong>. Search a keyword that matches your post (e.g., "bakery sale" or "tip carousel").</li>
+      <li>Click a template that fits your brand vibe. It loads into the canvas.</li>
+      <li>Change the colors. Click any colored shape → a color square appears at the top → click it → enter your brand hex codes (e.g., #D97557).</li>
+      <li>Change the text. Double-click any text box. Type the new headline. Match the brand voice from your brief.</li>
+      <li>Swap the image. Click the photo → press Delete. Then from left sidebar → <strong>Uploads</strong> → drag your photo onto the canvas, or use a free photo from <strong>Elements → Photos</strong>.</li>
+      <li>Adjust fonts. Select the text → top toolbar shows the font name → click to change it. Stick to one or two brand fonts max.</li>
+      <li>Check spelling. Seriously. Read it out loud.</li>
+      <li>Click <strong>Share</strong> (top right) → <strong>Download</strong> → File type: PNG (for static) → Download.</li>
+      <li>Save the file to a folder named "[Client] · [Month] · Posts" on your computer or Google Drive.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>Carousel posts (multiple pages)</h3>
+    <p>A carousel is just multiple pages in one design. To make one:</p>
+    <ol>
+      <li>At the bottom of the canvas, click the <strong>+ Add page</strong> button (or duplicate the current page with the duplicate icon).</li>
+      <li>Aim for 5–10 pages. Page 1 = hook ("3 mistakes you're making with sourdough"). Last page = call-to-action ("Save this post · Follow @maya for more").</li>
+      <li>Export each page as PNG. When uploading to Instagram, select all images in order — Instagram automatically makes them a swipeable post.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>Using Canva AI to speed this up</h3>
+    <p>Three AI shortcuts that save 10 minutes per post:</p>
+    <ul>
+      <li><strong>Magic Design</strong> <span class="pill ai">AI</span> — From the homepage, click "Magic Design" → describe your post → it generates 6 templates in seconds.</li>
+      <li><strong>Magic Write</strong> <span class="pill ai">AI</span> — Click any text box → "Magic Write" button → describe what you want → it drafts the copy.</li>
+      <li><strong>Background Remover</strong> <span class="pill ai">AI</span> — Click a photo → top toolbar → <strong>Edit photo</strong> → <strong>BG Remover</strong>. Instantly removes the background.</li>
+    </ul>
+  </div>
+
+  <div class="canva-preview">
+    <h4>Fresh sourdough Friday 🍞</h4>
+    <p>Pre-order by 8pm Thursday</p>
+  </div>
+  <p style="text-align:center; font-size:12px; color:#6d6585;">↑ A finished post might look like this. Clean. Branded. One clear message.</p>
+
+  <div class="highlight"><strong>Sizing cheat sheet</strong><br>
+  Instagram feed: 1080×1080 (square) or 1080×1350 (portrait)<br>
+  Instagram Story / Reel: 1080×1920 (vertical)<br>
+  Facebook feed: 1200×630<br>
+  LinkedIn feed: 1200×1200 or 1200×627<br>
+  TikTok: 1080×1920 (vertical)<br>
+  Pinterest pin: 1000×1500</div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('d7')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('sop1')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- SOP 2 -->
+<section class="lesson" id="sop2">
+  <div class="breadcrumb">Week 2 · Day 9</div>
+  <h2>SOP 2 · Create Videos & Reels in Canva</h2>
+  <p class="subtitle">Short vertical video is the most-watched content in 2026. You don't need a film degree — just Canva and 30 minutes.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Make a 15–30 second branded video for Reels, TikTok, or Shorts.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Export a polished vertical video ready to upload.</p></div>
+    <div class="obj-block"><h4>Description</h4><p>Combine clips, text, music, and transitions in Canva's video editor.</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>The 4 types of short video that work for almost anyone</h3>
+    <ul>
+      <li><strong>Talking head</strong> — your client (or you) speaking to camera. Authentic. Builds trust.</li>
+      <li><strong>Process / behind-the-scenes</strong> — quick clips of "how it's made." Endlessly fascinating.</li>
+      <li><strong>Tutorial / tip</strong> — "3 ways to ___." Educational gold.</li>
+      <li><strong>Text-on-video / list</strong> — even just text over a stock clip. Super easy. Surprisingly viral.</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3>Step-by-step · Make a video in Canva</h3>
+    <ol class="steps">
+      <li>Click <strong>Create a design</strong> → type "TikTok" or "Instagram Reel" → pick the 1080×1920 size.</li>
+      <li>From the left sidebar, click <strong>Templates</strong>. Search "Reel" or "vertical video" → pick one you like.</li>
+      <li>Replace clips. Click any video on the canvas → Delete. From <strong>Uploads</strong> drag in your own clip, or use <strong>Elements → Videos</strong> for free stock footage.</li>
+      <li>Trim each clip. Click a video → at the bottom of the canvas you'll see a timeline. Drag the edges to make it shorter.</li>
+      <li>Edit the text overlays. Double-click and type your hook (the first 3 words MUST grab attention).</li>
+      <li>Add transitions. Click between two pages on the bottom timeline → <strong>Add transition</strong> → pick "Fade" or "Slide."</li>
+      <li>Add music. Left sidebar → <strong>Audio</strong> → search "upbeat" or "chill." Drag the track onto the timeline. Trim to match the video length.</li>
+      <li>Add captions automatically. Left sidebar → <strong>Apps</strong> → search "Captions" → install → click <strong>Auto-Caption</strong>. Canva listens to the audio and types captions onto the screen. Read through and fix typos.</li>
+      <li>Preview the whole thing — press <strong>spacebar</strong>.</li>
+      <li>Click <strong>Share → Download → File type: MP4</strong> → Download.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>Using AI to create videos faster <span class="pill ai">AI</span></h3>
+    <ul>
+      <li><strong>Magic Design for video</strong> — describe a Reel idea, Canva generates a full draft you can tweak.</li>
+      <li><strong>Magic Media (Text to Video)</strong> — type a description like "slow zoom on golden croissants" and Canva creates a clip.</li>
+      <li><strong>Eraser</strong> — remove unwanted objects from a video clip with one click.</li>
+      <li><strong>Voice generator</strong> — turn a script into a voiceover in different voices and languages.</li>
+      <li>Outside Canva: <strong>ChatGPT</strong> for scripts, <strong>CapCut</strong> for fancier editing (free), <strong>ElevenLabs</strong> for premium voiceovers.</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3>The viral video formula (memorize this)</h3>
+    <ol>
+      <li><strong>Hook (0–3 sec):</strong> A big claim, a question, or a surprising visual. "Stop adding sugar to your sourdough."</li>
+      <li><strong>Setup (3–8 sec):</strong> Explain the problem. "Most bakers think it makes it sweeter. It actually kills the starter."</li>
+      <li><strong>Payoff (8–25 sec):</strong> Deliver the value. Show the solution.</li>
+      <li><strong>Call to action (last 2 sec):</strong> "Follow for more" or "Save this for Sunday's bake."</li>
+    </ol>
+  </div>
+
+  <div class="purple-tip"><strong>Caption everything.</strong> 85% of social videos are watched on mute. No captions = no views. Always auto-caption before exporting.</div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('sop1')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('sop2')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- SOP 3 -->
+<section class="lesson" id="sop3">
+  <div class="breadcrumb">Week 2 · Day 10</div>
+  <h2>SOP 3 · Write Captions & Hashtags (with AI Help)</h2>
+  <p class="subtitle">Captions are where good posts become great posts. Learn the formula + how to use AI without sounding like a robot.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Write captions that hook, hold, and convert.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Produce a full caption in under 5 minutes per post.</p></div>
+    <div class="obj-block"><h4>Description</h4><p>Use a 4-part caption formula and AI for first drafts.</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>The 4-part caption formula</h3>
+    <ol>
+      <li><strong>Hook (line 1):</strong> Stop the scroll. Question, bold claim, or stat.</li>
+      <li><strong>Body (lines 2–4):</strong> Tell the story or share the tip.</li>
+      <li><strong>Call to action (line 5):</strong> Tell readers what to do — comment, save, click the link, tag a friend.</li>
+      <li><strong>Hashtags (line 6+):</strong> 8–15 relevant tags, mixing big + small.</li>
+    </ol>
+
+    <div class="mock">
+      <div class="mock-header">Sample caption for Maya's Bakery</div>
+      <div class="mock-body">
+        <p><strong>The #1 mistake home bakers make with sourdough?</strong></p>
+        <p>Discarding too much starter. ⛔</p>
+        <p>That "discard" is liquid gold — toss it into pancakes, crackers, or pizza dough instead. Same fermentation, zero waste.</p>
+        <p>👇 Comment your favorite discard recipe and we'll feature the best ones this week.</p>
+        <p style="color:#7d2ae7; font-size:12px;">#sourdoughstarter #austinbakery #breadbaking #fermentation #wastenotwantnot #realsourdough #bakerslife #austineats</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3>Using AI to draft captions <span class="pill ai">AI</span></h3>
+    <p>Open ChatGPT and try this prompt:</p>
+    <div class="purple-tip">
+      <em>"You're writing an Instagram caption for [client business]. Brand voice: [warm, playful, expert]. The post is about [topic]. Use this structure: 1) bold hook, 2) 2-3 sentence body, 3) call to action, 4) 10 relevant hashtags mixing big and small ones. Keep it under 120 words."</em>
+    </div>
+    <p>You'll get a solid first draft. <strong>Always edit it.</strong> AI captions can sound generic. Add a sensory detail, a real fact about the brand, or your client's catchphrase. That's what makes it feel human.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>Hashtag strategy — the simple version</h3>
+    <p>Pick 8–15 hashtags. Mix three sizes:</p>
+    <ul>
+      <li><strong>Big tags (1M+ posts):</strong> #sourdough, #bakery — high visibility, low chance of standing out.</li>
+      <li><strong>Medium tags (100K–500K):</strong> #austinfood, #realsourdough — the sweet spot.</li>
+      <li><strong>Niche tags (under 50K):</strong> #austinsourdough, #southcongressbakery — small but VERY relevant.</li>
+    </ul>
+    <p>How to find them: search a hashtag on Instagram, scroll down to "related hashtags," steal the relevant ones.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>Platform-specific caption rules</h3>
+    <table class="compare">
+      <tr><th>Platform</th><th>Length</th><th>Hashtags</th><th>Vibe</th></tr>
+      <tr><td>Instagram</td><td>up to 2,200 chars (aim for 100–150 words)</td><td>8–15</td><td>Story-driven, warm</td></tr>
+      <tr><td>Facebook</td><td>Short — 1–4 sentences best</td><td>0–3</td><td>Friendly, link-friendly</td></tr>
+      <tr><td>TikTok</td><td>Very short — under 150 chars</td><td>3–5</td><td>Casual, hook-heavy</td></tr>
+      <tr><td>LinkedIn</td><td>1,300 chars max (aim for 100–200 words)</td><td>3–5</td><td>Professional, insightful</td></tr>
+      <tr><td>X (Twitter)</td><td>280 chars</td><td>1–2</td><td>Punchy, witty</td></tr>
+    </table>
+  </div>
+
+  <div class="danger"><strong>Avoid:</strong> Caption stuffing with 30 random hashtags. Generic AI text with no personality. Emojis for emojis' sake. Caps lock yelling.</div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('sop2')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('sop3')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- SOP 4 -->
+<section class="lesson" id="sop4">
+  <div class="breadcrumb">Week 2 · Day 11</div>
+  <h2>SOP 4 · Post to Instagram</h2>
+  <p class="subtitle">The platform most clients care about most. Master the upload flow on phone and desktop.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Publish a feed post, carousel, Reel, or Story.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Upload anywhere in under 5 minutes with no mistakes.</p></div>
+    <div class="obj-block"><h4>Description</h4><p>Step-by-step for both the mobile app and instagram.com.</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>Before you start</h3>
+    <ul>
+      <li>The post image or video (exported from Canva)</li>
+      <li>The caption (from your calendar, edited and approved)</li>
+      <li>Hashtags ready to paste</li>
+      <li>The brand's Instagram login — only what your client gives you</li>
+    </ul>
+    <div class="danger"><strong>Security:</strong> Never enter your client's password into a third-party tool. Use Meta Business Suite (official) or ask your client to add you as an account collaborator.</div>
+  </div>
+
+  <div class="content-block">
+    <h3>Posting a feed post on phone</h3>
+
+    <div class="phone">
+      <div class="phone-screen">
+        <div style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888); padding:6px; border-radius:6px; color:white; font-size:11px; font-weight:600; display:flex; justify-content:space-between;">
+          <span>Instagram</span><span>+ </span>
+        </div>
+        <p style="margin-top:8px; font-size:11px;">Tap + to create</p>
+        <div class="phone-grid">
+          <div class="phone-tile">🍞</div>
+          <div class="phone-tile">🥐</div>
+          <div class="phone-tile">🍰</div>
+          <div class="phone-tile">🧁</div>
+          <div class="phone-tile">🍪</div>
+          <div class="phone-tile">🥖</div>
+        </div>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li>Open the Instagram app. Tap the <strong>+ icon</strong> at the bottom (or top, depending on version).</li>
+      <li>Choose <strong>Post</strong>.</li>
+      <li>Pick your image (or tap "Select multiple" for a carousel — choose up to 10 in order).</li>
+      <li>Tap <strong>Next</strong>. Apply a filter or just tap <strong>Next</strong> again.</li>
+      <li>Tap into the caption box. Paste your caption + hashtags from your calendar doc.</li>
+      <li>Tap <strong>Tag people</strong> to tag your client or featured customers.</li>
+      <li>Tap <strong>Add location</strong> if it's local.</li>
+      <li>If you want it on Facebook too, toggle <strong>Facebook</strong> on (only if your accounts are linked).</li>
+      <li>Tap <strong>Share</strong>. Done — it's live.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>Posting a Reel on phone</h3>
+    <ol class="steps">
+      <li>Tap the <strong>+ icon</strong> → choose <strong>Reel</strong>.</li>
+      <li>Tap the <strong>image gallery icon</strong> (bottom-left) to upload your video from Canva.</li>
+      <li>Trim if needed → tap <strong>Next</strong>.</li>
+      <li>(Optional) Add music from Instagram's library, add stickers, or text. Most of your edits should already be in the Canva file.</li>
+      <li>Tap <strong>Next</strong>.</li>
+      <li>Add caption + 3–5 hashtags. Pick a <strong>cover</strong> photo (a frame from the video that looks good in the feed).</li>
+      <li>Toggle <strong>Also share to Feed</strong> if you want it to show up there too.</li>
+      <li>Tap <strong>Share</strong>.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>Posting a Story</h3>
+    <ol class="steps">
+      <li>Tap your profile photo (top-left) with the <strong>+</strong> on it, OR swipe right from the home feed.</li>
+      <li>Upload from gallery or take a fresh photo/video.</li>
+      <li>Add stickers — polls, questions, link, location, mention.</li>
+      <li>Tap <strong>Your Story</strong> at the bottom-left to publish.</li>
+    </ol>
+    <p>Stories disappear after 24 hours. Great for casual, behind-the-scenes content, repost-with-credit, and quick announcements.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>Posting from desktop (instagram.com)</h3>
+    <ol class="steps">
+      <li>Go to <strong>instagram.com</strong> and log in.</li>
+      <li>Click <strong>Create</strong> in the left sidebar.</li>
+      <li>Drag a file in OR click "Select from computer."</li>
+      <li>Crop, add filter, add caption + tags + location — just like the app.</li>
+      <li>Click <strong>Share</strong>.</li>
+    </ol>
+    <p>Note: Stories and some Reel features are still better on mobile.</p>
+  </div>
+
+  <div class="purple-tip"><strong>Pro habit:</strong> Right after posting, open the post and double-check it looks correct. Carousels can re-order. Captions sometimes lose hashtag spacing. Catch issues in the first 60 seconds.</div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('sop3')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('sop4')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- SOP 5 -->
+<section class="lesson" id="sop5">
+  <div class="breadcrumb">Week 2 · Day 12</div>
+  <h2>SOP 5 · Post to Facebook & LinkedIn</h2>
+  <p class="subtitle">Two platforms, similar workflows. Master both in one lesson.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Publish to Facebook Pages and LinkedIn company/personal pages.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Quickly cross-post from Instagram to FB and LI.</p></div>
+    <div class="obj-block"><h4>Description</h4><p>Use Meta Business Suite (FB) and LinkedIn's native composer.</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>Posting to Facebook via Meta Business Suite (the best way)</h3>
+    <p>Meta Business Suite is the FREE official tool from Facebook for managing Pages and Instagram together. It works on desktop (business.facebook.com) and as a mobile app.</p>
+
+    <div class="mock">
+      <div class="fb-mock-header">
+        <span>Meta Business Suite · Maya's Bakery</span><span>+ Create Post</span>
+      </div>
+      <div class="mock-body">
+        <div class="field"><strong>Posting to:</strong> ☑ Facebook Page &nbsp;&nbsp; ☑ Instagram</div>
+        <div class="field"><strong>Caption:</strong> [type or paste here]</div>
+        <div class="field"><strong>Media:</strong> 📎 Upload from computer</div>
+        <div class="field"><strong>Publishing options:</strong> ○ Publish now &nbsp;&nbsp; ● Schedule for later</div>
+        <span class="btn-purple">Publish</span>
+        <span class="btn-cyan">Schedule</span>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li>Go to <strong>business.facebook.com</strong> and log in.</li>
+      <li>Click the green <strong>Create Post</strong> button (top-left).</li>
+      <li>Check the boxes for which platforms to post to (Facebook Page, Instagram, or both).</li>
+      <li>Type or paste your caption.</li>
+      <li>Click <strong>Add Photo/Video</strong> and upload your file.</li>
+      <li>(Optional) Add a location, tag people, or link to a product.</li>
+      <li>Choose <strong>Publish Now</strong> or <strong>Schedule</strong>.</li>
+      <li>Click <strong>Publish</strong>. Done.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>Posting to LinkedIn</h3>
+
+    <div class="mock">
+      <div class="li-mock-header">
+        <span>LinkedIn · Start a post</span><span>📷 🎥 📅</span>
+      </div>
+      <div class="mock-body">
+        <div class="field">[ Write something professional, helpful, story-driven ]</div>
+        <div class="field">📎 Add photo / video / document / poll</div>
+        <span class="btn-purple">Post</span>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li>Go to <strong>linkedin.com</strong> and log in (use the client's company page if you're posting as the company).</li>
+      <li>If posting as the company: click <strong>Me</strong> → <strong>Manage Company</strong> → pick the company → click <strong>Start a post</strong>.</li>
+      <li>Type or paste the caption. Keep it 100–200 words.</li>
+      <li>Click the <strong>image icon</strong> to upload your visual (or document, video, poll).</li>
+      <li>Add 3–5 hashtags at the end.</li>
+      <li>(Optional) Tag relevant people or companies with the @ symbol.</li>
+      <li>Click <strong>Post</strong>.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>Cross-posting smartly</h3>
+    <p>It's tempting to copy-paste the exact same caption to all four platforms. Don't. Each platform has a different vibe — same content, different costume.</p>
+    <table class="compare">
+      <tr><th>Instagram caption</th><th>LinkedIn version</th></tr>
+      <tr><td>"Fresh sourdough Friday 🍞 Tap to pre-order!"</td><td>"After 18 months of tweaking ratios, we finally cracked the open crumb on our country loaf. The trick? A 14-hour cold ferment. Worth the wait. — Maya"</td></tr>
+    </table>
+  </div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('sop4')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('sop5')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- SOP 6 -->
+<section class="lesson" id="sop6">
+  <div class="breadcrumb">Week 2 · Day 13</div>
+  <h2>SOP 6 · Post to TikTok</h2>
+  <p class="subtitle">The platform that rewards weird, raw, and consistent. Simple upload, but with platform-specific tricks.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Upload videos to TikTok with proper hooks, captions, and hashtags.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Get a video live in under 4 minutes.</p></div>
+    <div class="obj-block"><h4>Description</h4><p>Upload from phone, optimize cover and caption, hit post.</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>Step-by-step on phone</h3>
+
+    <div class="phone">
+      <div class="phone-screen" style="background:#000; color:white;">
+        <div style="background:#000; color:white; padding:6px; border-radius:6px; font-size:11px; font-weight:600; display:flex; justify-content:space-between;">
+          <span>TikTok</span><span>+</span>
+        </div>
+        <p style="margin-top:8px; font-size:11px;">Tap + to upload</p>
+        <p style="margin-top:8px; font-size:11px; color:#ccc;">→ Upload tab → choose video</p>
+        <div style="background:linear-gradient(135deg,#7d2ae7,#00c4cc); border-radius:6px; padding:14px; margin-top:8px; text-align:center;">Your Reel · 23s</div>
+      </div>
+    </div>
+
+    <ol class="steps">
+      <li>Open the TikTok app. Tap the <strong>+ icon</strong> at the bottom center.</li>
+      <li>Tap <strong>Upload</strong> (bottom-right) to grab your video from the camera roll. (Or use TikTok's camera/templates — but you'll usually upload from Canva.)</li>
+      <li>Pick your video → tap <strong>Next</strong>.</li>
+      <li>(Optional) Add TikTok music if you don't have it baked in already. Trending sounds boost reach.</li>
+      <li>Tap <strong>Next</strong>.</li>
+      <li>Add caption — keep it under 150 characters. Lead with the hook.</li>
+      <li>Add 3–5 hashtags. Mix #fyp #foryou with niche ones like #austinbakery.</li>
+      <li>Tap <strong>Select cover</strong> → drag the slider to pick a frame, OR upload a custom thumbnail with text overlay.</li>
+      <li>Toggle <strong>Allow comments / duets / stitches</strong> based on your client's preferences.</li>
+      <li>Tap <strong>Post</strong>. (Or "Drafts" to save for later, or "Schedule" if available in your version.)</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>TikTok hacks that actually work</h3>
+    <ul>
+      <li><strong>Trending sounds matter.</strong> Scroll the For You page once a day. If you hear the same sound 3+ times, that's trending — use it.</li>
+      <li><strong>First 1 second = make or break.</strong> No slow intros. Jump straight to the hook.</li>
+      <li><strong>Post 1–2× a day for growth.</strong> TikTok rewards volume more than the other platforms.</li>
+      <li><strong>Reply to comments with a video.</strong> Find a comment → tap → "Reply with video." Free content + free reach.</li>
+      <li><strong>Stitch and Duet trending creators</strong> in your niche.</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3>Cross-post to Instagram Reels & YouTube Shorts</h3>
+    <p>The same vertical video from Canva can be uploaded to all three. Just remove the TikTok watermark (Instagram and YouTube de-prioritize watermarked videos). The cleanest way: re-export the original Canva file straight to Instagram and YouTube instead of downloading the TikTok version.</p>
+  </div>
+
+  <div class="success"><strong>Volume beats perfection on TikTok.</strong> A "good enough" video posted today beats a perfect video posted next week. Your client will see growth from consistency, not polish.</div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('sop5')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('sop6')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- SOP 7 -->
+<section class="lesson" id="sop7">
+  <div class="breadcrumb">Week 2 · Day 13</div>
+  <h2>SOP 7 · Schedule Posts Like a Pro</h2>
+  <p class="subtitle">Stop posting manually at 9am every day. Batch a week's posts into one 90-minute session.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Schedule a week of content across Instagram, Facebook, and (optionally) TikTok.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Get your weekends back. Sleep through 7am posts.</p></div>
+    <div class="obj-block"><h4>Description</h4><p>Use Meta Business Suite for IG+FB, plus optional tools like Buffer or Later.</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>Free schedulers — your top 3 options</h3>
+    <table class="compare">
+      <tr><th>Tool</th><th>Platforms</th><th>Free tier?</th></tr>
+      <tr><td><strong>Meta Business Suite</strong></td><td>Facebook + Instagram</td><td>Yes (forever)</td></tr>
+      <tr><td><strong>Buffer</strong></td><td>IG, FB, LI, X, TikTok, Pinterest, YouTube</td><td>Yes (3 channels)</td></tr>
+      <tr><td><strong>Later</strong></td><td>IG, FB, LI, TikTok, Pinterest</td><td>Yes (10 posts/mo)</td></tr>
+    </table>
+    <p>If you're starting out, use Meta Business Suite for IG+FB and post LinkedIn/TikTok manually. That's free forever.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>Scheduling in Meta Business Suite</h3>
+    <ol class="steps">
+      <li>Go to <strong>business.facebook.com</strong>.</li>
+      <li>Click <strong>Create Post</strong>.</li>
+      <li>Pick the platforms (FB Page + IG).</li>
+      <li>Paste caption, upload media.</li>
+      <li>Under "Publishing options," click <strong>Schedule for later</strong>.</li>
+      <li>Pick the date and time. Meta will suggest "best times" based on your audience.</li>
+      <li>Click <strong>Schedule</strong>.</li>
+      <li>Repeat for each post in next week's calendar. Aim to schedule 7 days of content in one 90-minute batch.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>Best times to post (general guide)</h3>
+    <p>Every audience is different — but these are good starting times. Adjust based on what your analytics show.</p>
+    <table class="compare">
+      <tr><th>Platform</th><th>Best windows (local time)</th></tr>
+      <tr><td>Instagram</td><td>Mon–Fri, 11am–1pm and 7–9pm</td></tr>
+      <tr><td>Facebook</td><td>Tue–Thu, 9am–12pm</td></tr>
+      <tr><td>TikTok</td><td>Tue/Thu 6–10am, Sat 7–9pm</td></tr>
+      <tr><td>LinkedIn</td><td>Tue–Thu, 7–9am and 12–2pm</td></tr>
+    </table>
+  </div>
+
+  <div class="content-block">
+    <h3>The weekly scheduling workflow</h3>
+    <p>Set aside one block — Monday morning is classic — to do everything:</p>
+    <ol>
+      <li>Review next week's content calendar.</li>
+      <li>Double-check captions, links, tags.</li>
+      <li>Schedule all FB+IG posts in Meta Business Suite.</li>
+      <li>Add reminders on your phone for any platforms that don't schedule (TikTok, sometimes LinkedIn).</li>
+      <li>Send your client a "Week ahead" message: "Here's what's going out this week — let me know if you spot anything."</li>
+    </ol>
+  </div>
+
+  <div class="purple-tip"><strong>Lifesaver tip:</strong> Always schedule posts for 10 minutes <em>before</em> the target time. That way if anything goes wrong, you have a buffer to fix it.</div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('sop6')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('sop7')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- SOP 8 -->
+<section class="lesson" id="sop8">
+  <div class="breadcrumb">Week 2 · Day 14</div>
+  <h2>SOP 8 · Engagement & Community Management</h2>
+  <p class="subtitle">Posting is only half the job. The other half is talking to humans.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Manage DMs, comments, and mentions in the brand's voice.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Respond to everything within 24 hours, in the right tone.</p></div>
+    <div class="obj-block"><h4>Description</h4><p>You'll set up a daily engagement routine and a reply playbook.</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>Why engagement matters</h3>
+    <p>Algorithms reward accounts that actually <em>talk</em> with people. Every reply you send isn't just kind — it tells Instagram, TikTok, and Facebook to show that account to more people. Engagement is fuel.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>Your daily engagement routine (15 min/day)</h3>
+    <ol class="steps">
+      <li><strong>Check DMs</strong> — reply to anything that's a question or compliment. Forward sales inquiries to your client.</li>
+      <li><strong>Reply to comments on the last 3 posts</strong> — even just a heart emoji counts.</li>
+      <li><strong>Like and comment on 10 posts</strong> from related accounts (your audience, customers, similar brands). 2-word comments are fine — just be human.</li>
+      <li><strong>Check mentions/tags</strong> — repost any user-generated content (with credit) to your story.</li>
+      <li><strong>Check stories</strong> — respond to any DMs that came from stickers.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>Reply playbook — the 5 common situations</h3>
+    <table class="compare">
+      <tr><th>Situation</th><th>What to say</th></tr>
+      <tr><td>"This looks amazing! ❤️"</td><td>"Thank you! Made with love this morning 💛 — what's your favorite?"</td></tr>
+      <tr><td>Customer question ("Do you ship?")</td><td>Direct answer + nudge to action. "We don't ship yet, but you can pre-order for pickup at the bio link!"</td></tr>
+      <tr><td>Sales inquiry ("How do I order?")</td><td>Forward to your client. Reply: "Just sent your details to Maya — she'll DM you today!"</td></tr>
+      <tr><td>Complaint or bad review</td><td>NEVER argue. "Hi [name], so sorry to hear this — please DM us so we can make it right." Then alert your client immediately.</td></tr>
+      <tr><td>Spam / hate / trolling</td><td>Don't engage. Delete and block. Don't lose sleep over it.</td></tr>
+    </table>
+  </div>
+
+  <div class="content-block">
+    <h3>Where to manage messages</h3>
+    <ul>
+      <li><strong>Instagram + Facebook DMs</strong> — Meta Business Suite has a unified inbox on desktop and mobile. Use this instead of jumping between apps.</li>
+      <li><strong>TikTok messages</strong> — only in the app.</li>
+      <li><strong>LinkedIn messages</strong> — in the LinkedIn app or web.</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3>The escalation rule</h3>
+    <p>If a message is about money, contracts, legal stuff, press, or anything emotional — STOP and tell your client. You're an excellent VA, not a spokesperson. Your value goes UP every time you say "Let me check with the team and get back to you."</p>
+  </div>
+
+  <div class="danger"><strong>Never:</strong> Argue with a customer in public. Delete legitimate complaints. Send mean DMs to anyone. Block real customers. When in doubt, screenshot it and ask your client.</div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('sop7')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('sop8')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- SOP 9 -->
+<section class="lesson" id="sop9">
+  <div class="breadcrumb">Week 2 · Day 14</div>
+  <h2>SOP 9 · Analytics & Monthly Reporting</h2>
+  <p class="subtitle">Numbers prove your work matters. Reporting is what gets you renewed and referred.</p>
+
+  <div class="obj-card">
+    <div class="obj-block"><h4>Objective</h4><p>Read native analytics on each platform and write a monthly report.</p></div>
+    <div class="obj-block"><h4>Goal</h4><p>Send a clean 1-page report on the 1st of every month.</p></div>
+    <div class="obj-block"><h4>Description</h4><p>Track the numbers that actually matter (not vanity metrics).</p></div>
+  </div>
+
+  <div class="content-block">
+    <h3>The 5 numbers your client actually cares about</h3>
+    <table class="compare">
+      <tr><th>Metric</th><th>What it means</th><th>Where to find it</th></tr>
+      <tr><td><strong>Reach</strong></td><td>How many unique people saw your content</td><td>IG/FB Insights, TikTok Analytics</td></tr>
+      <tr><td><strong>Engagement</strong></td><td>Likes + comments + shares + saves</td><td>Each post's insights</td></tr>
+      <tr><td><strong>Followers gained</strong></td><td>Net new followers this month</td><td>Insights → Audience</td></tr>
+      <tr><td><strong>Profile visits</strong></td><td>People who clicked into the profile</td><td>Insights → Activity</td></tr>
+      <tr><td><strong>Link clicks</strong></td><td>People who clicked your bio link</td><td>Insights → Activity</td></tr>
+    </table>
+  </div>
+
+  <div class="content-block">
+    <h3>Where to find analytics</h3>
+    <ul>
+      <li><strong>Instagram:</strong> Profile → Professional Dashboard → "See all insights." Or in Meta Business Suite → Insights.</li>
+      <li><strong>Facebook Page:</strong> Meta Business Suite → Insights.</li>
+      <li><strong>TikTok:</strong> Profile → ☰ menu → Creator tools → Analytics.</li>
+      <li><strong>LinkedIn:</strong> Company page → Analytics tab.</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3>The monthly report template</h3>
+    <p>Open Canva or Google Docs. Create a clean 1-page report with these sections:</p>
+
+    <div class="mock">
+      <div class="mock-header">Monthly Report · Maya's Bakery · May 2026</div>
+      <div class="mock-body">
+        <div class="field"><strong>🎯 Quick Summary</strong><br>"Strong month for Reels. Sourdough Science pillar drove 60% of new followers."</div>
+        <div class="field"><strong>📈 Key Numbers (vs last month)</strong><br>Followers: 1,420 (+220 ↑)<br>Reach: 18,400 (+34% ↑)<br>Engagement rate: 6.2% (+1.1pt ↑)<br>Link clicks: 142 (+18 ↑)</div>
+        <div class="field"><strong>🏆 Top 3 Posts</strong><br>1. Sourdough discard hack Reel — 12K views<br>2. Customer wedding cake repost — 1.8K engagements<br>3. Mother's Day pre-order carousel — 89 link clicks</div>
+        <div class="field"><strong>💡 What's Working</strong><br>Educational Reels with hook in first 1 second. Carousels with bold yellow page 1.</div>
+        <div class="field"><strong>🔄 What to Try Next Month</strong><br>Test 1 longer-form Reel per week. Add a "Saturday recipe" series.</div>
+        <div class="field"><strong>❓ Open Questions for You</strong><br>Should we test paid ads on the top-performing Reel? Need approval to boost.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-block">
+    <h3>The reporting ritual</h3>
+    <ol class="steps">
+      <li>On the 1st of each month, set aside 60 minutes.</li>
+      <li>Pull the numbers from each platform.</li>
+      <li>Find the top 3 posts by engagement.</li>
+      <li>Identify 1–2 patterns ("Reels with text hooks did 3× better").</li>
+      <li>Write the report in the template above.</li>
+      <li>Export to PDF or share a Google Doc link.</li>
+      <li>Email to your client by end of day.</li>
+      <li>(Optional) Offer a 15-min call to review and plan next month.</li>
+    </ol>
+  </div>
+
+  <div class="purple-tip"><strong>VA superpower:</strong> Reports turn invisible work into visible results. The clients who never let go of you are the ones who can SEE what you're doing each month.</div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('sop8')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('sop9')">Mark Complete →</button>
+  </div>
+</section>
+
+<!-- FINAL -->
+<section class="lesson" id="final">
+  <div class="breadcrumb">Finish line</div>
+  <h2>Final Cheat Sheet & Workflows</h2>
+  <p class="subtitle">Print this. Pin it next to your desk. You are officially a social media manager.</p>
+
+  <div class="content-block">
+    <h3>Your weekly workflow (memorize this rhythm)</h3>
+    <table class="compare">
+      <tr><th>Day</th><th>What you do</th></tr>
+      <tr><td><strong>Monday</strong></td><td>Schedule all week's posts in Meta Business Suite (90 min). Send client a "Week ahead" message.</td></tr>
+      <tr><td><strong>Tue–Fri</strong></td><td>15-min daily engagement routine. Check DMs, comments, mentions. Reply within 24h.</td></tr>
+      <tr><td><strong>Wednesday</strong></td><td>Design 2–3 posts for next week (batched in Canva).</td></tr>
+      <tr><td><strong>Friday</strong></td><td>Quick check: anything pending in Client Review? Bump it. Review the week's numbers.</td></tr>
+      <tr><td><strong>Last Friday of month</strong></td><td>Plan next month's content calendar with the pillar system.</td></tr>
+      <tr><td><strong>1st of month</strong></td><td>Pull analytics. Send monthly report.</td></tr>
+    </table>
+  </div>
+
+  <div class="content-block">
+    <h3>The content creation cheat sheet</h3>
+    <ul>
+      <li><strong>Image post in Canva:</strong> Templates → swap colors → swap text → swap image → export PNG.</li>
+      <li><strong>Video / Reel in Canva:</strong> Vertical 1080×1920 → trim clips → add text → add music → auto-caption → export MP4.</li>
+      <li><strong>AI shortcuts:</strong> Magic Design (full draft), Magic Write (captions), Background Remover (clean photos), ChatGPT (caption first drafts + brainstorming).</li>
+      <li><strong>Caption formula:</strong> Hook → Body → Call to action → 8–15 hashtags.</li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3>Platform decision flowchart</h3>
+    <ul>
+      <li>Beautiful, aspirational, brand-driven? → <strong>Instagram</strong></li>
+      <li>Raw, trendy, fun? → <strong>TikTok</strong></li>
+      <li>Local community, older crowd, events? → <strong>Facebook</strong></li>
+      <li>B2B, professional services, hiring? → <strong>LinkedIn</strong></li>
+      <li>Inspiration, weddings, recipes, DIY? → <strong>Pinterest</strong></li>
+    </ul>
+  </div>
+
+  <div class="content-block">
+    <h3>The 10 commandments of being a great social media VA</h3>
+    <ol>
+      <li><strong>Stay on-brand.</strong> Read the brand brief before every batch of work.</li>
+      <li><strong>Done beats perfect.</strong> Ship the post. Polish forever-loops never publish.</li>
+      <li><strong>Batch your work.</strong> Design 8 posts in one Canva session, not 1 per day.</li>
+      <li><strong>Reply within 24 hours.</strong> Even just an emoji.</li>
+      <li><strong>Caption every video.</strong> 85% of people watch on mute.</li>
+      <li><strong>Use AI to draft, never to publish.</strong> Always edit AI text to sound human.</li>
+      <li><strong>Schedule everything.</strong> Don't post manually at 7am. Use Meta Business Suite.</li>
+      <li><strong>Track what works.</strong> Repeat the top posts' format and timing.</li>
+      <li><strong>Escalate fast.</strong> Money, legal, or emotional? Tell your client.</li>
+      <li><strong>Send a monthly report.</strong> Invisible work = invisible value.</li>
+    </ol>
+  </div>
+
+  <div class="content-block">
+    <h3>What to say when a client asks "Can you handle social media?"</h3>
+    <div class="success">"Yes — I can run the full social media workflow: discovery and brand brief, monthly content strategy and calendar, designing posts and short videos in Canva (including AI-assisted drafting), writing captions and hashtag sets, posting and scheduling on Instagram, Facebook, TikTok, and LinkedIn, daily engagement and DM management, and a clean monthly performance report with insights and next steps. I escalate anything legal, financial, or sensitive directly to you."</div>
+    <p>This is the honest, confident answer a client wants to hear. After two weeks in this dashboard — you've actually earned it.</p>
+  </div>
+
+  <div class="content-block">
+    <h3>Where to go next</h3>
+    <ul>
+      <li>Free <strong>Meta Blueprint</strong> courses (facebook.com/business/learn) — official certifications</li>
+      <li><strong>Canva Design School</strong> (canva.com/designschool) — free in-depth tutorials</li>
+      <li>Follow <strong>Hootsuite Blog</strong>, <strong>Social Media Examiner</strong>, and <strong>Later's blog</strong> for industry trends</li>
+      <li>Try <strong>CapCut</strong> when you're ready for more advanced video editing</li>
+      <li>Eventually: <strong>Meta Ads Manager</strong> for paid social. Worth its weight in gold.</li>
+    </ul>
+  </div>
+
+  <div class="purple-tip" style="text-align:center; font-size:16px;">
+    🎉 You did it. Two weeks ago you were a beginner. Today you can run social media for a real client. Go pitch one. You're ready.
+  </div>
+
+  <div class="complete-bar">
+    <button class="nav-arrow-btn" onclick="goTo('sop9')">← Back</button>
+    <button class="complete-btn" onclick="markComplete('final')">🎉 Finish Course</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+  const lessons = ['intro','d1','d2','d3','d4','d5','d6','d7','sop1','sop2','sop3','sop4','sop5','sop6','sop7','sop8','sop9','final'];
+
+  function loadProgress() {
+    try {
+      const saved = localStorage.getItem('smmProgress');
+      return saved ? JSON.parse(saved) : {};
+    } catch(e) { return {}; }
+  }
+  function saveProgress(p) { try { localStorage.setItem('smmProgress', JSON.stringify(p)); } catch(e){} }
+  let progress = loadProgress();
+
+  function updateUI() {
+    const completed = Object.keys(progress).filter(k => progress[k]).length;
+    const total = lessons.length;
+    document.getElementById('progressText').textContent = completed + ' of ' + total + ' complete';
+    document.getElementById('progressFill').style.width = (completed / total * 100) + '%';
+    document.querySelectorAll('.nav-item').forEach(n => {
+      const id = n.dataset.lesson;
+      if (progress[id]) n.classList.add('completed');
+      else n.classList.remove('completed');
+    });
+    document.querySelectorAll('.complete-btn').forEach(btn => {
+      const onclick = btn.getAttribute('onclick') || '';
+      const match = onclick.match(/markComplete\('([^']+)'\)/);
+      if (match && progress[match[1]]) {
+        btn.classList.add('done');
+        btn.textContent = '✓ Completed — re-mark?';
+      }
+    });
+  }
+
+  function markComplete(id) {
+    progress[id] = !progress[id];
+    saveProgress(progress);
+    updateUI();
+    if (progress[id]) {
+      const idx = lessons.indexOf(id);
+      if (idx >= 0 && idx < lessons.length - 1) {
+        setTimeout(() => goTo(lessons[idx + 1]), 350);
+      }
+    }
+  }
+
+  function goTo(id) {
+    document.querySelectorAll('.lesson').forEach(l => l.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const nav = document.querySelector('.nav-item[data-lesson="'+id+'"]');
+    if (nav) nav.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function answer(el, correct) {
+    el.parentElement.querySelectorAll('.quiz-option').forEach(o => {
+      o.classList.remove('correct','wrong');
+      o.style.pointerEvents = 'auto';
+    });
+    el.classList.add(correct ? 'correct' : 'wrong');
+    if (correct) el.textContent += '  ✓ Yes!';
+    else {
+      el.textContent += '  ✗ Try again';
+      setTimeout(() => {
+        el.classList.remove('wrong');
+        el.textContent = el.textContent.replace('  ✗ Try again','');
+      }, 1500);
+    }
+  }
+
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.addEventListener('click', (e) => {
+      if (e.target.classList.contains('nav-check')) return;
+      goTo(n.dataset.lesson);
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (confirm('Reset all progress?')) {
+      progress = {};
+      saveProgress(progress);
+      updateUI();
+      goTo('intro');
+    }
+  });
+
+  updateUI();
+</script>
+
+</body>
+</html>
